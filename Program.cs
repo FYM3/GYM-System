@@ -1,10 +1,12 @@
 using GYMSystem.Context;
 using GYMSystem.DataSeeding;
+using GYMSystem.Enities.Identity;
 using GYMSystem.Profiles;
 using GYMSystem.Repositories.Classes;
 using GYMSystem.Repositories.Interfaces;
 using GYMSystem.Services.Classes;
 using GYMSystem.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GYMSystem
@@ -22,6 +24,15 @@ namespace GYMSystem
             {
                 option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
+
+
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(config =>
+            {
+                config.User.RequireUniqueEmail = true;
+                config.Password.RequiredLength = 6;
+                config.Lockout.MaxFailedAccessAttempts = 5;
+
+            }).AddEntityFrameworkStores<GymDBContext>();
 
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
