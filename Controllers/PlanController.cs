@@ -4,6 +4,7 @@ using GYMSystem.Repositories.Classes;
 using GYMSystem.Repositories.Interfaces;
 using GYMSystem.Services.Interfaces;
 using GYMSystem.ViewModels.Plan;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Numerics;
@@ -33,6 +34,7 @@ namespace GYMSystem.Controllers
         #region Edit Plan
         
         [HttpGet]
+        [Authorize(Roles = "SuperAdmin")]
         public async Task<IActionResult> Edit(int id, CancellationToken ct = default)
         {
             var planViewModel = await planService.GetPlanToUpdateAsync(id, ct);

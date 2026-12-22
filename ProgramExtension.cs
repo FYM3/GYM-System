@@ -1,5 +1,7 @@
 ﻿using GYMSystem.Context;
 using GYMSystem.DataSeeding;
+using GYMSystem.Enities.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GYMSystem
@@ -20,6 +22,11 @@ namespace GYMSystem
             var folderPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "Files");
 
             await GymDataSeeding.SeedAsync(dBContext, folderPath);
+
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+            await IdentityDataSeeding.IdentitySeedAsync(userManager, roleManager);
 
             return app;
         }

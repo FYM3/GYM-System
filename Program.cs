@@ -1,10 +1,12 @@
 using GYMSystem.Context;
 using GYMSystem.DataSeeding;
+using GYMSystem.Enities.Identity;
 using GYMSystem.Profiles;
 using GYMSystem.Repositories.Classes;
 using GYMSystem.Repositories.Interfaces;
 using GYMSystem.Services.Classes;
 using GYMSystem.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GYMSystem
@@ -23,6 +25,15 @@ namespace GYMSystem
                 option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
 
+
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(config =>
+            {
+                config.User.RequireUniqueEmail = true;
+                config.Password.RequiredLength = 6;
+                config.Lockout.MaxFailedAccessAttempts = 5;
+
+            }).AddEntityFrameworkStores<GymDBContext>().AddDefaultTokenProviders();
+
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
@@ -36,6 +47,7 @@ namespace GYMSystem
             builder.Services.AddScoped<ISessionService, SessionService>();
             builder.Services.AddScoped<IAttachmentService, AttachmentService>();
             builder.Services.AddScoped<IAnalyticalService, AnalyticalService>();
+            builder.Services.AddScoped<IMailService, MailService>();
 
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
@@ -59,12 +71,13 @@ namespace GYMSystem
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
+                pattern: "{controller=Account}/{action=Login}/{id?}")
                 .WithStaticAssets();
 
             app.Run();
