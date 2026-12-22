@@ -43,6 +43,20 @@ namespace GYMSystem.DataSeeding
                 if (IsValid.Succeeded)
                     await userManager.AddToRoleAsync(Admin, "Admin");
 
+                var user = new ApplicationUser()
+                {
+                    FirstName = "Yousef",
+                    LastName = "Mohamed",
+                    UserName = "Yousef",
+                    Email = "YousefMohame8i8@gmail.com",
+                    PhoneNumber = "01011948792"
+                };
+
+                IsValid = await userManager.CreateAsync(Admin, "P@sswOrd");
+
+                if (IsValid.Succeeded)
+                    await userManager.AddToRoleAsync(Admin, "SuperAdmin");
+
             }
         }
 
