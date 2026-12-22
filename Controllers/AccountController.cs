@@ -1,10 +1,21 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using GymManagement.ViewModels.AccountViewModels;
+using GYMSystem.Enities.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GYMSystem.Controllers
 {
     public class AccountController : Controller
     {
+        private readonly UserManager<ApplicationUser> userManager;
+        private readonly SignInManager<ApplicationUser> signInManager;
+
+        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+        {
+            this.userManager = userManager;
+            this.signInManager = signInManager;
+        }
 
         #region Login
 
@@ -12,6 +23,32 @@ namespace GYMSystem.Controllers
         public IActionResult Login()
         {
            return View();
+        }
+
+        [HttpPost, AllowAnonymous]
+        public async Task<IActionResult> Login(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await userManager.FindByEmailAsync(model.Email);
+
+            if (user is not null)
+            {
+                var password = await signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, true);
+
+                if (password.Succeeded)
+                    return RedirectToAction("Index", "Home");
+
+                if (password.IsLockedOut)
+                {
+                    ModelState.AddModelError(string.Empty, "Account Loked, Try again later");
+                    return View(model);
+                }
+            }
+
+            ModelState.AddModelError(string.Empty, "Invalid Email or Password");
+            return View(model);
         }
 
         #endregion
