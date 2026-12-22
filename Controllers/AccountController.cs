@@ -52,5 +52,27 @@ namespace GYMSystem.Controllers
         }
 
         #endregion
+
+        #region Logout
+
+        [HttpPost]
+        public async Task<IActionResult> Logout()
+        {
+            await signInManager.SignOutAsync();
+            return RedirectToAction(nameof(Login));
+        }
+
+        #endregion
+
+        #region Access Denied
+
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
+
+        #endregion
+
     }
 }
