@@ -32,7 +32,7 @@ namespace GYMSystem
                 config.Password.RequiredLength = 6;
                 config.Lockout.MaxFailedAccessAttempts = 5;
 
-            }).AddEntityFrameworkStores<GymDBContext>();
+            }).AddEntityFrameworkStores<GymDBContext>().AddDefaultTokenProviders();
 
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
