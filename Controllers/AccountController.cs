@@ -119,9 +119,37 @@ namespace GYMSystem.Controllers
         }
 
         [HttpGet]
-        public IActionResult ResetPassword(string email, string password)
+        public IActionResult ResetPassword(string email, string token)
         {
-            return View();
+            if (email is null || token is null)
+                return BadRequest();
+
+            return View(new ResetPasswordViewModel() { Email = email, Token = token });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await userManager.FindByEmailAsync(model.Email);
+
+            if (user is null)
+                return RedirectToAction(nameof(Login));
+
+            var result = await userManager.ResetPasswordAsync(user, model.Token, model.NewPassword);
+
+            if (result.Succeeded)
+            {
+                TempData["SuccessMessage"] = "Password Changed succesfully";
+                return RedirectToAction(nameof(Login));
+            }
+
+            foreach (var error in result.Errors)
+                ModelState.AddModelError("", error.Description);
+
+            return View(model);
         }
 
         #endregion
